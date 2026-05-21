@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS System – Deep Divers Diner</title>
+    <meta name="description" content="Operate the interactive Deep Divers Diner Point of Sale (POS) system — manage orders, search dishes, execute checkouts, and print receipts." />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pos.css" />
+</head>
+<body>
+
+    <!-- NAVIGATION NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="nav-logo">
+            <div class="nav-logo-icon">🦈</div>
+            <div class="nav-logo-text">Deep Divers Diner<small>Est. 1998 · Deep Sea Cuisine</small></div>
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="game.html">Play</a></li>
+            <li><a href="pos.html" class="active">POS</a></li>
+            <li><a href="game.html" class="btn btn-outline nav-cta">Play Game</a></li>
+        </ul>
+        <div class="nav-hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <!-- MAIN BODY WRAPPER -->
+    <div class="pos-page">
+        <!-- HEADER TITLE -->
+        <div class="pos-hero">
+            <span class="section-tag">💼 Galley Operations</span>
+            <h1><span class="glow-text">Diner POS</span> Terminal</h1>
+            <p>Direct galley order interface. Search deep-sea delicacies, assemble explorer orders, calculate cash payments, and output printed invoice logs.</p>
+        </div>
+
+        <!-- POS CONTAINER -->
+        <div class="pos-container">
+            <!-- LEFT PANEL: MENU -->
+            <div class="pos-panel">
+                <div class="pos-panel-header">
+                    <h2>🌊 Diner Menu</h2>
+                    <span style="color:var(--bright-aqua); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">Galley Crew Interface</span>
+                </div>
+                
+                <!-- SEARCH & FILTER TABS -->
+                <div class="pos-controls">
+                    <div class="search-bar-wrap">
+                        <input type="text" id="posSearch" class="pos-search-input" placeholder="Search menu items (e.g., Stew, BBQ, Brew)..." onkeyup="handleSearchKeyUp(event)" />
+                        <button class="btn-search" onclick="filterMenu()">🔍 Search</button>
+                    </div>
+                    <div class="pos-tabs">
+                        <button class="pos-tab active" onclick="setCategory('all', this)">🌊 All Items</button>
+                        <button class="pos-tab" onclick="setCategory('mains', this)">🦈 Mains</button>
+                        <button class="pos-tab" onclick="setCategory('starters', this)">🦑 Starters</button>
+                        <button class="pos-tab" onclick="setCategory('drinks', this)">🍺 Drinks</button>
+                    </div>
+                </div>
+
+                <!-- CARD SCROLL CONTAINER -->
+                <div class="pos-menu-scroll">
+                    <div class="pos-grid" id="posMenuGrid">
+                        <!-- Dynamic items populated by Javascript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: CHECKOUT -->
+            <div class="pos-panel pos-cart-panel">
+                <div class="pos-panel-header">
+                    <h2>📋 Ordered Items</h2>
+                    <span id="cartCountBadge" class="section-tag" style="margin-bottom: 0; padding: 2px 10px; font-size: 0.65rem;">0 Items</span>
+                </div>
+
+                <!-- CART ITEMS CONTAINER -->
+                <div class="pos-cart-list" id="posCartList">
+                    <div class="cart-empty-message">Diver cart is empty. Choose items from the left.</div>
+                </div>
+
+                <!-- CHECKOUT DETAIL CONTAINER -->
+                <div class="pos-checkout-section">
+                    <!-- Grand Total -->
+                    <div class="checkout-total-row">
+                        <span>Grand Total</span>
+                        <div class="checkout-total-amount" id="checkoutTotal">$0.00</div>
+                    </div>
+
+                    <!-- Payment Cash Input -->
+                    <div class="payment-input-wrap">
+                        <label for="cashInput">CASH TENDERED (USD)</label>
+                        <input type="number" id="cashInput" class="payment-cash-input" placeholder="Enter amount..." min="0" step="0.01" oninput="clearValidationMessage()" />
+                    </div>
+
+                    <!-- Alert message container -->
+                    <div id="paymentAlert" class="payment-msg error"></div>
+                    <div id="paymentSuccessAlert" class="payment-msg success"></div>
+
+                    <!-- Change display -->
+                    <div id="changeDisplay" class="payment-change-display">
+                        <span>CHANGE RETURNED</span>
+                        <div class="payment-change-amount" id="changeAmount">$0.00</div>
+                    </div>
+
+                    <!-- Checkout buttons -->
+                    <div class="checkout-actions">
+                        <button id="payBtn" class="btn-checkout-pay" onclick="processPayment()">💰 Pay!</button>
+                        <button id="printBtn" class="btn-print-receipt" onclick="openReceipt()" disabled>🖨️ Print Receipt</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECEIPT MODAL DIALOG BACKDROP -->
+    <div class="receipt-modal-backdrop" id="receiptModal">
+        <div class="receipt-modal-box">
+            <!-- THERMAL PAPER CONTENT -->
+            <div class="receipt-paper" id="receiptPaper">
+                <!-- Dynamically generated thermal invoice -->
+            </div>
+            
+            <!-- CONTROLS -->
+            <div class="receipt-modal-actions">
+                <button class="btn-receipt-modal-print" onclick="printReceipt()">🖨️ Print Receipt</button>
+                <button class="btn-receipt-modal-close" onclick="closeReceipt()">Close & New Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER SECTION -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="nav-logo" style="display:inline-flex;margin-bottom:14px;">
+                    <div class="nav-logo-icon">🦈</div>
+                    <div class="nav-logo-text">Deep Divers Diner<small>Est. 1998 · Deep Sea Cuisine</small></div>
+                </a>
+                <p>Serving legendary deep-sea cuisine since 1998. Where every meal is a dive into flavor and ocean wonder.</p>
+            </div>
+            <div>
+                <p class="footer-heading">Navigate</p>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="menu.html">Menu</a></li>
+                    <li><a href="game.html">Dive Game</a></li>
+                    <li><a href="pos.html">POS Order</a></li>
+                </ul>
+            </div>
+            <div>
+                <p class="footer-heading">Top Dishes</p>
+                <ul class="footer-links">
+                    <li><a href="menu.html">Seafood Boil</a></li>
+                    <li><a href="menu.html">Megurger</a></li>
+                    <li><a href="menu.html">Kraken BBQ</a></li>
+                    <li><a href="menu.html">Leviathan Steak</a></li>
+                </ul>
+            </div>
+            <div>
+                <p class="footer-heading">Operations</p>
+                <p class="footer-contact-line">📍 1 Abyss Pier, Port Deep</p>
+                <p class="footer-contact-line">⚙️ Galley POS v2.10</p>
+                <p class="footer-contact-line">🕐 Galley hours: 11am – 11pm</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2024 Deep Divers Diner. All rights reserved.</span>
+            <span>🌊 Diving deeper since 1998</span>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE TERMINAL JAVASCRIPT -->
+    <script>
+        // Global variables for search filtering
+        let activeCategory = 'all';
+        let searchQuery = '';
+
+        // Complete menu data from diner menu
+        const menuItems = [
+            {
+                id: 'seafood-boil',
+                name: 'Seafood Boil',
+                price: 38.00,
+                category: 'mains',
+                image: 'menu_asset/seafood boil.jpeg',
+                badge: 'Best Seller'
+            },
+            {
+                id: 'megurger',
+                name: 'Megurger',
+                price: 24.00,
+                category: 'mains',
+                image: 'menu_asset/megurger.jpeg',
+                badge: 'Popular'
+            },
+            {
+                id: 'kraken-bbq',
+                name: 'Kraken BBQ',
+                price: 34.00,
+                category: 'mains',
+                image: 'menu_asset/kraken bbq.jpeg',
+                badge: 'Popular'
+            },
+            {
+                id: 'leviathan-steak',
+                name: 'Leviathan Steak',
+                price: 42.00,
+                category: 'mains',
+                image: 'menu_asset/leviathan steak.jpeg',
+                badge: ''
+            },
+            {
+                id: 'colossal-calamari',
+                name: 'Colossal Calamari',
+                price: 18.00,
+                category: 'starters',
+                image: 'menu_asset/clossal calamari.jpeg',
+                badge: 'Fan Fave'
+            },
+            {
+                id: 'megalodon-stew',
+                name: 'Megalodon Stew',
+                price: 28.00,
+                category: 'mains',
+                image: 'menu_asset/megalodon stew.jpeg',
+                badge: ''
+            },
+            {
+                id: 'urchin-stew',
+                name: 'Urchin Stew',
+                price: 32.00,
+                category: 'starters',
+                image: 'menu_asset/urchin stew.jpeg',
+                badge: "Chef's Pick"
+            },
+            {
+                id: 'crustacean-cutlet',
+                name: 'Crustacean Cutlet',
+                price: 29.00,
+                category: 'mains',
+                image: 'menu_asset/crustacean cutlet.jpeg',
+                badge: ''
+            },
+            {
+                id: 'plumfruit-juice',
+                name: 'Plumfruit Juice',
+                price: 9.00,
+                category: 'drinks',
+                image: 'menu_asset/tankard of plumfruit juice.jpeg',
+                badge: 'Non-Alc'
+            },
+            {
+                id: 'diver-brew',
+                name: 'Diver\'s Brew',
+                price: 12.00,
+                category: 'drinks',
+                image: 'menu_asset/diver brew.jpeg',
+                badge: 'Popular'
+            }
+        ];
+
+        // Cart state
+        let cart = [];
+        let grandTotal = 0.00;
+        let isPaid = false;
+
+        // Initialize Diner POS card grid
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenuGrid();
+            updateCartUI();
+        });
+
+        // Search trigger when pressing Enter in search field
+        function handleSearchKeyUp(event) {
+            if (event.key === 'Enter') {
+                filterMenu();
+            }
+        }
+
+        // Set active category tab
+        function setCategory(category, buttonElement) {
+            activeCategory = category;
+            
+            // Toggle active stylesheet tab
+            document.querySelectorAll('.pos-tab').forEach(tab => tab.classList.remove('active'));
+            buttonElement.classList.add('active');
+            
+            filterMenu();
+        }
+
+        // Filter and display menu items
+        function filterMenu() {
+            searchQuery = document.getElementById('posSearch').value.toLowerCase().trim();
+            renderMenuGrid();
+        }
+
+        // Populate card grid onto the screen
+        function renderMenuGrid() {
+            const gridContainer = document.getElementById('posMenuGrid');
+            gridContainer.innerHTML = '';
+
+            const filteredItems = menuItems.filter(item => {
+                const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filteredItems.length === 0) {
+                gridContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: rgba(242, 242, 242, 0.4); padding: 40px 0; font-style: italic;">No deep sea items match your explorer query.</div>`;
+                return;
+            }
+
+            filteredItems.forEach(item => {
+                const badgeHtml = item.badge ? `<div class="pos-card-badge">${item.badge}</div>` : '';
+                const cardHtml = `
+                    <div class="pos-card animate-fadeup">
+                        <div class="pos-card-img-wrap">
+                            <img src="${item.image}" alt="${item.name}" class="pos-card-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'200\\' height=\\'130\\' viewBox=\\'0 0 200 130\\'><rect width=\\'100%\\' height=\\'100%\\' fill=\\'%23111\\'/><text x=\\'50%\\' y=\\'50%\\' dominant-baseline=\\'middle\\' text-anchor=\\'middle\\' fill=\\'%23555\\'>No Photo</text></svg>'">
+                            ${badgeHtml}
+                        </div>
+                        <div class="pos-card-body">
+                            <h3 class="pos-card-title" title="${item.name}">${item.name}</h3>
+                            <div class="pos-card-price">$${item.price.toFixed(2)}</div>
+                            <div class="pos-card-action-row">
+                                <input type="number" id="qty-${item.id}" class="pos-qty-input" placeholder="1" min="1" max="99" />
+                                <button class="btn-add-order" onclick="addToOrder('${item.id}')">Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gridContainer.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        // Add item to cart state
+        function addToOrder(itemId) {
+            const qtyInput = document.getElementById(`qty-${itemId}`);
+            const qty = parseInt(qtyInput.value) || 1;
+            
+            if (qty < 1) {
+                alert('Please input a valid quantity (1 or more).');
+                return;
+            }
+
+            // Find item object
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            // Check if item is already in cart
+            const existingCartItem = cart.find(i => i.id === itemId);
+
+            if (existingCartItem) {
+                existingCartItem.quantity += qty;
+            } else {
+                cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: qty
+                });
+            }
+
+            // Reset quantity field
+            qtyInput.value = '';
+
+            // Reset checkout state if new items are added
+            resetCheckoutLock();
+
+            // Refresh ordered UI
+            updateCartUI();
+        }
+
+        // Remove item from order list
+        function removeFromCart(itemId) {
+            cart = cart.filter(item => item.id !== itemId);
+            resetCheckoutLock();
+            updateCartUI();
+        }
+
+        // Reset check-out lock states
+        function resetCheckoutLock() {
+            isPaid = false;
+            document.getElementById('printBtn').disabled = true;
+            document.getElementById('printBtn').classList.remove('active');
+            
+            document.getElementById('changeDisplay').classList.remove('active');
+            document.getElementById('paymentSuccessAlert').style.display = 'none';
+        }
+
+        // Update Checkout UI Calculations
+        function updateCartUI() {
+            const cartList = document.getElementById('posCartList');
+            const cartCountBadge = document.getElementById('cartCountBadge');
+            const totalDisplay = document.getElementById('checkoutTotal');
+
+            cartList.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `<div class="cart-empty-message">Diver cart is empty. Choose items from the left.</div>`;
+                cartCountBadge.textContent = '0 Items';
+                totalDisplay.textContent = '$0.00';
+                grandTotal = 0.00;
+                return;
+            }
+
+            let totalQty = 0;
+            grandTotal = 0.00;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                grandTotal += subtotal;
+                totalQty += item.quantity;
+
+                const rowHtml = `
+                    <div class="cart-row animate-fadeup">
+                        <div class="cart-item-details">
+                            <h4>${item.name}</h4>
+                            <div class="cart-item-qty">Qty: ${item.quantity}</div>
+                        </div>
+                        <div class="cart-item-right">
+                            <span class="cart-item-subtotal">$${subtotal.toFixed(2)}</span>
+                            <button class="btn-remove-item" onclick="removeFromCart('${item.id}')" title="Delete Item">❌</button>
+                        </div>
+                    </div>
+                `;
+                cartList.insertAdjacentHTML('beforeend', rowHtml);
+            });
+
+            cartCountBadge.textContent = `${totalQty} Item${totalQty !== 1 ? 's' : ''}`;
+            totalDisplay.textContent = `$${grandTotal.toFixed(2)}`;
+        }
+
+        // Clear warning validation messages
+        function clearValidationMessage() {
+            const alertBox = document.getElementById('paymentAlert');
+            alertBox.style.display = 'none';
+        }
+
+        // Validate Cash payment and process checkout
+        function processPayment() {
+            const alertBox = document.getElementById('paymentAlert');
+            const successBox = document.getElementById('paymentSuccessAlert');
+            const changeBox = document.getElementById('changeDisplay');
+            const changeVal = document.getElementById('changeAmount');
+            const printButton = document.getElementById('printBtn');
+            const cashInput = document.getElementById('cashInput');
+
+            // Reset alerts
+            alertBox.style.display = 'none';
+            successBox.style.display = 'none';
+            changeBox.classList.remove('active');
+
+            if (cart.length === 0) {
+                alertBox.textContent = 'WARNING: Cannot process payment for an empty cart.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            const cashAmount = parseFloat(cashInput.value);
+
+            if (isNaN(cashAmount) || cashAmount < 0) {
+                alertBox.textContent = 'WARNING: Please tender a valid positive cash amount.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            if (cashAmount < grandTotal) {
+                const remaining = grandTotal - cashAmount;
+                alertBox.textContent = `WARNING: Shortpayment. Scurvy captain is short by $${remaining.toFixed(2)}. Total is $${grandTotal.toFixed(2)}.`;
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            // Calculation and processing success
+            const change = cashAmount - grandTotal;
+            isPaid = true;
+
+            // Success logs
+            successBox.textContent = 'PAYMENT ACCEPTED: The galley log registers this transaction.';
+            successBox.style.display = 'block';
+
+            changeVal.textContent = `$${change.toFixed(2)}`;
+            changeBox.classList.add('active');
+
+            // Unlock Print Receipt Button
+            printButton.disabled = false;
+            printButton.classList.add('active');
+        }
+
+        // Generate dynamic thermal paper receipt and open popup modal
+        function openReceipt() {
+            if (!isPaid) return;
+
+            const modal = document.getElementById('receiptModal');
+            const paper = document.getElementById('receiptPaper');
+            const cashInput = document.getElementById('cashInput');
+            const cashAmount = parseFloat(cashInput.value) || 0.00;
+            const changeAmount = cashAmount - grandTotal;
+
+            // Coordinates and date
+            const dateStr = new Date().toLocaleString('en-US', { hour12: false });
+            const ticketId = 'DIVE-' + Math.floor(1000 + Math.random() * 9000);
+            
+            // Tax and base price estimations
+            const subtotalVal = grandTotal / 1.12;
+            const taxVal = grandTotal - subtotalVal;
+
+            let itemsListHtml = '';
+            cart.forEach(item => {
+                const sub = item.price * item.quantity;
+                itemsListHtml += `
+                    <tr>
+                        <td style="max-width: 140px; word-wrap: break-word;">
+                            ${item.name}<br/>
+                            <small>${item.quantity} x $${item.price.toFixed(2)}</small>
+                        </td>
+                        <td style="text-align: right; vertical-align: bottom;">$${sub.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            const seaQuotes = [
+                "Fear no depth. Conquer the hunger.",
+                "Safe voyages to you and your sea-worn crew.",
+                "Deep-sea spices fuel the ultimate expedition.",
+                "Guarded by sea captains, perfect for diners.",
+                "Thank you for diving into deep ocean flavors."
+            ];
+            const randomQuote = seaQuotes[Math.floor(Math.random() * seaQuotes.length)];
+
+            paper.innerHTML = `
+                <div class="receipt-title">🦈 DEEP DIVERS DINER 🦈</div>
+                <div class="receipt-subtitle">Est. 1998 · Port Deep Pier 1<br/>Fear No Depth</div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-info-row">
+                    <span>INVOICE LOG:</span>
+                    <span>#${ticketId}</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span>GALLEY CLERK:</span>
+                    <span>Sub Operator</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span>DEPTH STAT:</span>
+                    <span>10,994m (Mariana)</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span>DATE LOG:</span>
+                    <span>${dateStr}</span>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <table class="receipt-items-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70%;">ITEM</th>
+                            <th style="text-align: right; width: 30%;">AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsListHtml}
+                    </tbody>
+                </table>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-info-row">
+                    <span>Subtotal (Base Value):</span>
+                    <span>$${subtotalVal.toFixed(2)}</span>
+                </div>
+                <div class="receipt-info-row">
+                    <span>Ocean VAT/Taxes (12%):</span>
+                    <span>$${taxVal.toFixed(2)}</span>
+                </div>
+                
+                <div class="receipt-grand-total">
+                    <span>TOTAL CHARGED:</span>
+                    <span>$${grandTotal.toFixed(2)}</span>
+                </div>
+                
+                <div class="receipt-divider" style="border-top: 1px solid #333;"></div>
+                
+                <div class="receipt-info-row" style="font-weight: bold;">
+                    <span>CASH TENDERED:</span>
+                    <span>$${cashAmount.toFixed(2)}</span>
+                </div>
+                <div class="receipt-info-row" style="font-weight: bold; color: #111;">
+                    <span>CHANGE CALCULATED:</span>
+                    <span>$${changeAmount.toFixed(2)}</span>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="receipt-footer-msg">
+                    "${randomQuote}"<br/><br/>
+                    ★ CRITICAL EXPEDITION RECORD ★<br/>
+                    Diving deeper since 1998.
+                </div>
+            `;
+
+            // Open Modal
+            modal.classList.add('open');
+        }
+
+        // Close Receipt and Clear Cart/Checkout details
+        function closeReceipt() {
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('open');
+
+            // Clear Cart state
+            cart = [];
+            grandTotal = 0.00;
+            isPaid = false;
+
+            // Clear inputs
+            document.getElementById('cashInput').value = '';
+
+            // Reset Locks and alerts
+            resetCheckoutLock();
+            updateCartUI();
+        }
+
+        // Execute system-level receipt printing
+        function printReceipt() {
+            window.print();
+        }
+
+        // Scroll navbar effect
+        window.addEventListener('scroll', () => { 
+            const navbar = document.getElementById('navbar');
+            if (navbar) {
+                navbar.style.background = window.scrollY > 50 ? 'rgba(5,7,7,0.98)' : 'rgba(5,7,7,0.85)';
+            }
+        });
+    </script>
+</body>
+</html>
